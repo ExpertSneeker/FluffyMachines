@@ -102,8 +102,24 @@ public class SmartFactory extends SlimefunItem implements EnergyNetComponent, Re
             variations.add(variation);
         }
 
+        org.bukkit.Bukkit.getScheduler().runTask(io.ncbpfluffybear.fluffymachines.FluffyMachines.getInstance(),
+            this::registerGalactifunComposite);
         buildPreset();
         addItemHandler(onBreak());
+    }
+
+    private void registerGalactifunComposite() {
+        SlimefunItem composite = SlimefunItem.getById("ALUMINUM_COMPOSITE");
+        if (composite == null || composite.isDisabled() || !composite.getAddon().getJavaPlugin().getName().equals("Galactifun")
+            || !(composite.getItem() instanceof SlimefunItemStack stack) || ITEM_RECIPES.containsKey(composite)) {
+            return;
+        }
+        ItemStack[] ingredients = Arrays.stream(composite.getRecipe()).filter(java.util.Objects::nonNull)
+            .map(ItemStack::clone).toArray(ItemStack[]::new);
+        if (ingredients.length > 0) {
+            ITEM_RECIPES.put(composite, java.util.Collections.singletonList(ingredients));
+            ACCEPTED_ITEMS.add(stack);
+        }
     }
 
     private void buildPreset() {

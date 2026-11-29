@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.ncbpfluffybear</groupId>
     <artifactId>FluffyMachines</artifactId>
-    <version>Build 40 (git 7583dd9) +coreages.20261110</version>
+    <version>Build 40 (git 7583dd9) +coreages.20261130.recipes.1</version>
 
     <properties>
         <maven.compiler.source>16</maven.compiler.source>
