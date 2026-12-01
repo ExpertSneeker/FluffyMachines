@@ -102,7 +102,7 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
 
             @Override
             public boolean canOpen(@Nonnull Block b, @Nonnull Player p) {
-                if (Utils.canOpen(b, p)) {
+                if (!isBulkSaleReserved(b) && Utils.canOpen(b, p)) {
                     updateMenu(b, StorageCacheUtils.getMenu(b.getLocation()), true, getCapacity(b));
                     return true;
                 }
@@ -117,6 +117,7 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
 
             @Override
             public int[] getSlotsAccessedByItemTransport(DirtyChestMenu menu, ItemTransportFlow flow, ItemStack item) {
+                if (menu instanceof BlockMenu placed && isBulkSaleReserved(placed.getLocation().getBlock())) return new int[0];
                 if (flow == ItemTransportFlow.INSERT) {
                     return INPUT_SLOTS;
                 } else if (flow == ItemTransportFlow.WITHDRAW) {
@@ -139,6 +140,7 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
                 Block b = e.getBlock();
                 Player p = e.getPlayer();
                 BlockMenu inv = StorageCacheUtils.getMenu(b.getLocation());
+                if (isBulkSaleReserved(b)) { e.setCancelled(true); return; }
                 int capacity = getCapacity(b);
                 int stored = getStored(b);
 
@@ -310,7 +312,7 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
 
             @Override
             public void tick(Block b, SlimefunItem sf, SlimefunBlockData data) {
-                Barrel.this.tick(b);
+                if (!isBulkSaleReserved(b)) Barrel.this.tick(b);
             }
 
             @Override
@@ -625,6 +627,12 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
         } else {
             return formattedString;
         }
+    }
+
+    /** An unsettled local sale temporarily reserves this particular machine. */
+    public boolean isBulkSaleReserved(Block block) {
+        String order = StorageCacheUtils.getData(block.getLocation(), "coreages_bulk_order");
+        return order != null && !order.isEmpty();
     }
 
     public int getStored(Block b) {

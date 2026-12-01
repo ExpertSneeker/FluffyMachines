@@ -44,7 +44,7 @@ public class ExpDispenser extends MultiBlockMachine {
 
         if (sfItem instanceof Barrel) {
             Barrel sfBarrel = (Barrel) sfItem;
-            if (sfBarrel.getStoredItem(barrel).getType() == Material.EXPERIENCE_BOTTLE) {
+            if (!sfBarrel.isBulkSaleReserved(barrel) && sfBarrel.getStoredItem(barrel).getType() == Material.EXPERIENCE_BOTTLE) {
                 experience += sfBarrel.getStored(barrel) * EXP_PER_BOTTLE;
                 sfBarrel.setStored(barrel, 0);
                 sfBarrel.updateMenu(barrel, StorageCacheUtils.getMenu(barrel.getLocation()), true, sfBarrel.getCapacity(b));
